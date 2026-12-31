@@ -103,37 +103,19 @@ WSGI_APPLICATION = 'dcmp_management.wsgi.application'
 #         'PORT': config('DB_PORT', default='5432'),
 #     }
 # }
-# if not os.environ.get("DATABASE_URL"):
-#     raise ImproperlyConfigured(
-#         "DATABASE_URL is not set. Check Render Environment page or render.yaml fromDatabase."
-#     )
-
-# DATABASES = {
-#     'default': dj_database_url.config(
-#         default=os.environ.get('DATABASE_URL'),  # Read from environment variable
-#         conn_max_age=600,
-#     )
-# }
-
-import os
-from django.core.exceptions import ImproperlyConfigured
-
-DB_HOST = config('DB_HOST', default=None)
-if not DB_HOST:
-    raise ImproperlyConfigured(
-        "DB_HOST is not set. Set it on Render Environment page to your Postgres internal host."
-    )
+DEBUG = os.environ.get("DEBUG", "False") == "True"
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': config('DB_NAME'),
-        'USER': config('DB_USER'),
-        'PASSWORD': config('DB_PASSWORD'),
-        'HOST': DB_HOST,
-        'PORT': config('DB_PORT', default='5432'),
-    }
+    "default": dj_database_url.config(
+        default=os.environ.get("LOCAL_DATABASE_URL"),
+        conn_max_age=600,
+    )
 }
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
