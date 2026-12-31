@@ -92,17 +92,17 @@ TEMPLATES = [
 WSGI_APPLICATION = 'dcmp_management.wsgi.application'
 
 # Database
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': config('DB_NAME', default='dcmp_db'),
-        'USER': config('DB_USER', default='postgres'),
-        'PASSWORD': config('DB_PASSWORD', default='password'),
-        'HOST': config('DB_HOST', default='dpg-xxxxx.render-internal.com'),
-        # 'HOST': config('DB_HOST', default='localhost'),
-        'PORT': config('DB_PORT', default='5432'),
-    }
-}
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.postgresql',
+#         'NAME': config('DB_NAME', default='dcmp_db'),
+#         'USER': config('DB_USER', default='postgres'),
+#         'PASSWORD': config('DB_PASSWORD', default='password'),
+#         'HOST': config('DB_HOST', default='dpg-xxxxx.render-internal.com'),
+#         # 'HOST': config('DB_HOST', default='localhost'),
+#         'PORT': config('DB_PORT', default='5432'),
+#     }
+# }
 # if not os.environ.get("DATABASE_URL"):
 #     raise ImproperlyConfigured(
 #         "DATABASE_URL is not set. Check Render Environment page or render.yaml fromDatabase."
@@ -114,6 +114,26 @@ DATABASES = {
 #         conn_max_age=600,
 #     )
 # }
+
+import os
+from django.core.exceptions import ImproperlyConfigured
+
+DB_HOST = config('DB_HOST', default=None)
+if not DB_HOST:
+    raise ImproperlyConfigured(
+        "DB_HOST is not set. Set it on Render Environment page to your Postgres internal host."
+    )
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': config('DB_NAME'),
+        'USER': config('DB_USER'),
+        'PASSWORD': config('DB_PASSWORD'),
+        'HOST': DB_HOST,
+        'PORT': config('DB_PORT', default='5432'),
+    }
+}
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
