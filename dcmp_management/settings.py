@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 from decouple import config
 from datetime import timedelta
+from django.core.exceptions import ImproperlyConfigured
 import sys
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -98,6 +99,10 @@ WSGI_APPLICATION = 'dcmp_management.wsgi.application'
 #         'PORT': config('DB_PORT', default='5432'),
 #     }
 # }
+if not os.environ.get("DATABASE_URL"):
+    raise ImproperlyConfigured(
+        "DATABASE_URL is not set. Check Render Environment page or render.yaml fromDatabase."
+    )
 
 DATABASES = {
     'default': dj_database_url.config(
